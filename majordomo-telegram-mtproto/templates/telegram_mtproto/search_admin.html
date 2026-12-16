@@ -1,0 +1,329 @@
+<style>
+
+.tooltip.top .tooltip-arrow {
+  border-top-color: #EDEDED;
+}
+
+.tooltip.right .tooltip-arrow {
+  border-right-color: #EDEDED;
+}
+
+.tooltip.bottom .tooltip-arrow {
+  border-bottom-color: #EDEDED;
+}
+
+.tooltip.left .tooltip-arrow {
+  border-left-color: #EDEDED;
+}
+.tooltip-inner {
+    max-width: 900px;
+    min-width: 300px;
+    color: #000;
+    text-align: lseft;
+    background-color: #EDEDED;
+    border-radius: 3px;
+    border: 1px solid #ccc;
+    box-shadow: 5px 5px 0.5em -0.1em rgba(0,0,6,0.5);
+}
+</style>
+<div>
+ <a href="https://core.telegram.org/api">
+	<img src="<#ROOTHTML#>img/modules/telegram_mtproto.png" width="24" height="24">Telegram MTProto
+ </a>&nbsp;
+ <a class="btn btn-default" href="#api_settings" data-toggle="collapse"><i class="glyphicon glyphicon-cog"></i> <#LANG_SETUP#></a>
+    &nbsp;&nbsp;&nbsp;
+	[#if CYCLERUN==1#]
+		<span class="label label-success" title="Статус цикла">Цикл запущен</span>
+	[#else#]
+		<span class="label label-danger" title="Статус цикла">Цикл остановлен</span>
+	[#endif#]
+    &nbsp;
+	[#if AUTH_STATE=="logged_in"#]
+		<span class="label label-success"><#LANG_TGM_AUTH_OK#></span>
+	[#else#]
+		<a href="?tab=auth" class="label label-warning"><#LANG_TGM_AUTH_NEED#></a>
+	[#endif#]
+	[#if VENDOR_OK!="1"#]&nbsp;<span class="label label-danger">composer install!</span>[#endif#]
+	[#if PHP_OK!="1"#]&nbsp;<span class="label label-danger">PHP [#PHP_VERSION#] &lt; 8.2.4</span>[#endif#]
+	[#if QUEUE_ERRORS!="0"#]&nbsp;<a href="?tab=queue" class="label label-danger"><#LANG_TGM_QUEUE#>: [#QUEUE_ERRORS#]</a>[#endif#]
+    &nbsp;&nbsp;&nbsp;
+    [#if ME_ID!=""#]
+    <span tabindex="0" data-toggle="tooltip" data-html="true" data-placement="right"
+            data-title="<p style='text-align:left'>ID: <b>[#ME_ID#]</b><br>
+                        Name: <b>[#ME_NAME#]</b><br>
+                        Username: <b>@[#ME_USERNAME#]</b><br>
+                        [#if ME_PHONE!=""#]Phone: <b>+[#ME_PHONE#]</b><br>[#endif#]
+                        Type: <b>[#if ME_IS_BOT=="1"#]bot[#else#]user[#endif#]</b></p>">
+        <img src="<#ROOTHTML#>cms/cached/telegram_mtproto/[#ME_ID#].jpg" height="35px" style="border-radius: 0 50% 50%;" onerror="this.src='<#ROOTHTML#>templates/telegram_mtproto/img/none.jpg'">
+    </span>
+    &nbsp;<b>[#ME_NAME#]</b>
+    [#endif ME_ID#]
+	<button class="btn btn-primary btn-sm float-right" data-toggle="modal" data-target="#about"><#LANG_TGM_ABOUT#>&nbsp;&nbsp;<span class="glyphicon glyphicon-info-sign icon-white"></span>
+	</button>
+</div>
+
+<div class="collapse[#if AUTH_STATE!="logged_in" && ME_ID==""#] in[#endif#]" id='api_settings'>&nbsp;
+<form action="?" method="post" enctype="multipart/form-data" name="frmEdit" class="form-horizontal">
+<fieldset>
+<legend>MTProto</legend>
+<div class="form-group">
+ <label class="col-lg-4 control-label">api_id
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_API_ID#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="number" name="tgm_api_id" value="<#TGM_API_ID#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label">api_hash
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_API_ID#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="password" name="tgm_api_hash" value="<#TGM_API_HASH#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_MODE#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_MODE#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><select name="tgm_mode" class="form-control" id="tgm_mode" onchange="$('#bot_settings').toggle(this.value=='bot');">
+		<option value="bot"[#if TGM_MODE!="user"#] selected[#endif#]><#LANG_TGM_MODE_BOT#></option>
+		<option value="user"[#if TGM_MODE=="user"#] selected[#endif#]><#LANG_TGM_MODE_USER#></option>
+	</select></div>
+</div>
+<div id="bot_settings"[#if TGM_MODE=="user"#] style="display:none"[#endif#]>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_TOKEN#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_TOKEN#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="password" name="tgm_bot_token" value="<#TGM_BOT_TOKEN#>"></div>
+</div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_SESSION_DIR#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_SESSION_DIR#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="text" name="tgm_session_dir" value="<#TGM_SESSION_DIR#>"></div>
+</div>
+<legend><#LANG_SETUP#></legend>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_STORAGE_PATH#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_STORAGE#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="text" name="tgm_storage" value="<#TGM_STORAGE#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_COUNT_ROW#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_COUNTROW#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="number" name="tgm_count_row" value="<#TGM_COUNT_ROW#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_PLAYER#>
+ </label>
+ <div class="col-lg-6"><select name="tgm_player" class="form-control">
+		<option value="1"[#if TGM_PLAYER=="1"#] selected[#endif#]>playSound</option>
+		<option value="2"[#if TGM_PLAYER=="2"#] selected[#endif#]>playMedia</option>
+	</select></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_REG_USER#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_REG_USER#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input type="checkbox" name="tgm_reg_user" value="1"[#if TGM_REG_USER="1"#] checked[#endif#]></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_IGNORE_UNKNOWN#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_IGNORE_UNKNOWN#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input type="checkbox" name="tgm_ignore_unknown" value="1"[#if TGM_IGNORE_UNKNOWN="1"#] checked[#endif#]></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_IGNORE_GROUPS#>
+ </label>
+ <div class="col-lg-6"><input type="checkbox" name="tgm_ignore_groups" value="1"[#if TGM_IGNORE_GROUPS="1"#] checked[#endif#]></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_HISTORY_ONLY_ERRORS#>
+ </label>
+ <div class="col-lg-6"><input type="checkbox" name="tgm_history_only_errors" value="1"[#if HISTORY_ONLY_ERRORS="1"#] checked[#endif#]></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_HISTORY_DAYS#>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="number" name="tgm_history_days" value="<#HISTORY_DAYS#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label">Save Unicode
+ </label>
+ <div class="col-lg-6">[#if SUPPORT_UNICODE==true#]
+ <input type="checkbox" name="tgm_save_unicode" value="1"[#if SAVE_UNICODE="1"#] checked[#endif#]>
+ [#else#]
+ Not supported
+ [#endif#]</div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_MAX_RETRY#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_MAX_RETRY#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="number" name="tgm_max_retry" value="<#TGM_MAX_RETRY#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_QUEUE_BATCH#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_QUEUE_BATCH#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="number" name="tgm_queue_batch" value="<#TGM_QUEUE_BATCH#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_USE_PROXY#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_USE_PROXY#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input type="checkbox" name="tgm_useproxy" data-toggle="collapse" data-target="#proxy_settings" value="1"[#if TGM_USEPROXY="1"#] checked[#endif#]></div>
+</div>
+<div class='collapse[#if TGM_USEPROXY="1"#] in[#endif#]' id='proxy_settings'>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_PROXY_TYPE#>
+ </label>
+ <div class="col-lg-6"><select name="tgm_proxy_type" class="form-control">
+		<option value="1"[#if TGM_PROXY_TYPE=="1"#] selected[#endif#]>HTTP</option>
+		<option value="2"[#if TGM_PROXY_TYPE=="2"#] selected[#endif#]>SOCKS5</option>
+		<option value="3"[#if TGM_PROXY_TYPE=="3"#] selected[#endif#]>MTProxy</option>
+	</select></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_PROXY_URL#> <small class="text-muted">host:port <#LANG_TGM_PROXY_OR_LINK#></small>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="text" name="tgm_proxy_url" value="<#TGM_PROXY_URL#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_PROXY_LOGIN#>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="text" name="tgm_proxy_login" value="<#TGM_PROXY_LOGIN#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_PROXY_PASSWORD#>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="password" name="tgm_proxy_password" value="<#TGM_PROXY_PASSWORD#>"></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label"><#LANG_TGM_PROXY_SECRET#>
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_PROXY_SECRET#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><input class="form-control" type="password" name="tgm_proxy_secret" value="<#TGM_PROXY_SECRET#>"></div>
+</div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label">Log level
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_LOG_LEVEL#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><select name="tgm_debug" class="form-control">
+		<option value="0"[#if TGM_DEBUG=="0"#] selected[#endif#]>Info</option>
+		<option value="1"[#if TGM_DEBUG=="1"#] selected[#endif#]>Debug</option>
+		<option value="2"[#if TGM_DEBUG=="2"#] selected[#endif#]>Warning</option>
+	</select></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label">MadelineProto log
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_MP_LOG#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><select name="tgm_mp_log_level" class="form-control">
+		<option value="error"[#if TGM_MP_LOG_LEVEL=="error"#] selected[#endif#]>Error</option>
+		<option value="warning"[#if TGM_MP_LOG_LEVEL=="warning" || TGM_MP_LOG_LEVEL==""#] selected[#endif#]>Warning</option>
+		<option value="notice"[#if TGM_MP_LOG_LEVEL=="notice"#] selected[#endif#]>Notice</option>
+		<option value="verbose"[#if TGM_MP_LOG_LEVEL=="verbose"#] selected[#endif#]>Verbose</option>
+	</select></div>
+</div>
+<div class="form-group">
+ <label class="col-lg-4 control-label">IP version
+ <span data-toggle="tooltip" data-html="true" data-placement="right" data-title="<#LANG_TGM_HINT_IPRESOLV#>">
+ <i class="glyphicon glyphicon-info-sign text-primary"></i></span>
+ </label>
+ <div class="col-lg-6"><select name="tgm_ipresolv" class="form-control">
+		<option value="any"[#if TGM_IPRESOLV=="any"#] selected[#endif#]>Any</option>
+		<option value="ipv4"[#if TGM_IPRESOLV=="ipv4"#] selected[#endif#]>IPv4</option>
+		<option value="ipv6"[#if TGM_IPRESOLV=="ipv6"#] selected[#endif#]>IPv6</option>
+	</select></div>
+</div>
+<div class="form-actions">
+<button type="submit" name="subm" value="Submit" class="btn btn-primary"><#LANG_UPDATE#></button>
+<input type="hidden" name="view_mode" value="update_settings">
+<input type="hidden" name="mode" value="update">
+<input type="hidden" name="tab" value="<#TAB#>">
+</div>
+</fieldset>
+</form>
+</div>
+<script type="text/javascript">
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip({ delay: { show: 0, hide: 100 } });
+    });
+</script>
+<br/>
+
+<ul class="nav nav-tabs">
+ <li [#if TAB=="" || TAB=="users"#] class="active"[#endif#]><a href="?tab=users"><span class="glyphicon glyphicon-user"></span> <#LANG_MODULE_USERS#></a> </li>
+ <li [#if TAB=="cmd"#] class="active"[#endif#]><a href="?tab=cmd"><span class="glyphicon glyphicon-th"></span> <#LANG_TGM_COMMANDS#></a> </li>
+ <li [#if TAB=="events"#] class="active"[#endif#]><a href="?tab=events"><span class="glyphicon glyphicon-tasks"></span> <#LANG_TGM_EVENTS#></a> </li>
+ <li [#if TAB=="history"#] class="active"[#endif#]><a href="?tab=history"><span class="glyphicon glyphicon-list-alt"></span> <#LANG_TGM_HISTORY#></a> </li>
+ <li [#if TAB=="queue"#] class="active"[#endif#]><a href="?tab=queue"><span class="glyphicon glyphicon-send"></span> <#LANG_TGM_QUEUE#> [#if QUEUE_PENDING!="0"#]<span class="badge">[#QUEUE_PENDING#]</span>[#endif#]</a> </li>
+ <li [#if TAB=="log"#] class="active"[#endif#]><a href="?tab=log"><span class="glyphicon glyphicon-list-alt"></span> <#LANG_GENERAL_EVENTS_LOG#></a> </li>
+ <li [#if TAB=="auth"#] class="active"[#endif#]><a href="?tab=auth"><span class="glyphicon glyphicon-lock"></span> <#LANG_TGM_AUTH#></a> </li>
+ <li [#if TAB=="help"#] class="active"[#endif#]><a href="?tab=help"><span class="glyphicon glyphicon-exclamation-sign"></span> <#LANG_TGM_HELP#></a> </li>
+</ul>
+
+[#if TAB="users" || TAB==""#]
+  [#inc search_users.html#]
+[#endif#]
+[#if TAB="cmd"#]
+  [#inc search_cmd.html#]
+[#endif#]
+[#if TAB="events"#]
+  [#inc search_events.html#]
+[#endif#]
+[#if TAB="history"#]
+  [#inc search_history.html#]
+[#endif#]
+[#if TAB="queue"#]
+  [#inc search_queue.html#]
+[#endif#]
+[#if TAB="log"#]
+  [#inc search_log.html#]
+[#endif#]
+[#if TAB="auth"#]
+  [#inc auth.html#]
+[#endif#]
+[#if TAB="help"#]
+  [#inc help.html#]
+[#endif#]
+
+<div class="modal fade" id="about" tabindex="-1" role="dialog" aria-labelledby="about1" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+				<h4 class="modal-title">Telegram MTProto</h4>
+			</div>
+			<div class="modal-body">
+				<p>Модуль Telegram для MajorDoMo на полном MTProto API (библиотека <a href="https://docs.madelineproto.xyz/" target="_blank">MadelineProto</a>).
+				Работает как от имени бота, так и от имени обычного аккаунта.</p>
+				<p>Основан на модуле <a href="https://github.com/Anisan/majordomo-telegram" target="_blank">majordomo-telegram</a> (автор Eraser, <a href="https://telegram.me/Eraser1981" target="_blank">@Eraser1981</a>):
+				команды, события, история и пользователи сохранены по образцу оригинала.</p>
+				<p>Обсуждение оригинального модуля <a href="http://majordomo.smartliving.ru/forum/viewtopic.php?f=5&t=2768" target="_blank">на форуме</a>.</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+			</div>
+		</div>
+	</div>
+</div>

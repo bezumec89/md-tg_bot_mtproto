@@ -1,0 +1,254 @@
+<br/>
+<div class="panel-group" id="accordion">
+	<div class="panel panel-info">
+		<div class="panel-heading">
+		<a data-toggle="collapse" data-parent="#accordion" href="#reg_help">Установка и вход (MTProto)</a>
+		</div>
+		<div class="panel-body collapse in" id="reg_help">
+		<p>Модуль работает напрямую по протоколу MTProto (полное API Telegram) через библиотеку
+		<a href="https://docs.madelineproto.xyz/" target="_blank">MadelineProto</a>, а не через HTTP Bot API.</p>
+		<p><b>1. Требования.</b> PHP 8.2.4+ для CLI (цикл), расширения: json, xml, dom, mbstring, gmp, openssl, curl (желательно: uv, ffi, igbinary).</p>
+		<p><b>2. Библиотека.</b> В каталоге модуля выполнить:
+		<code style="display:block">cd /var/www/html/modules/telegram_mtproto<br>composer install --no-dev</code></p>
+		<p><b>3. api_id и api_hash.</b> Войти на <a href="https://my.telegram.org/apps" target="_blank">my.telegram.org/apps</a>
+		под своим номером и создать приложение. Полученные <b>api_id</b> и <b>api_hash</b> внести в настройки модуля.</p>
+		<p><b>4. Режим.</b></p>
+		<ul>
+		<li><b>Бот</b> — токен от <a href="https://telegram.me/BotFather" target="_blank">@BotFather</a> (команда /newbot). Работают клавиатуры, inline-кнопки, callback. Файлы до 2 ГБ (в Bot API — 20/50 МБ).</li>
+		<li><b>Аккаунт</b> — вход по номеру телефона (код из Telegram, облачный пароль 2FA). Доступно всё API клиента: чтение истории, каналы, реакции, пересылка, статусы. Reply/inline-клавиатуры для аккаунтов недоступны. Используйте только свой аккаунт и не рассылайте спам — Telegram блокирует такие аккаунты.</li>
+		</ul>
+		<p><b>5. Вход.</b> Вкладка «Авторизация». Вход выполняет цикл <b>cycle_telegram_mtproto</b>, поэтому он должен быть запущен
+		(Панель управления → Циклы). Сессия хранится в каталоге сессии (по умолчанию cms/telegram_mtproto), защищённом .htaccess — не выкладывайте его в общий доступ.</p>
+		<p><b>6. Очередь.</b> Веб-интерфейс и сценарии не подключаются к Telegram сами: все отправки ставятся в очередь (вкладка «Очередь»), а цикл
+		выполняет их в течение ~1 секунды. Внутри кода событий и команд вызовы выполняются сразу и возвращают результат.</p>
+		</div>
+	</div>
+	<div class="panel panel-info">
+		<div class="panel-heading">
+		<a data-toggle="collapse" data-parent="#accordion" href="#settings_help">Регистрация и настройка пользователя</a>
+		</div>
+		<div class="panel-body collapse" id="settings_help">
+		<p><b>Регистрация</b></br>
+		При первом добавлении бота в список контактов, для регистрации нужно нажать в клиенте кнопку "Начать".<br>
+		Либо отправить команду /start.<br>
+		От бота должно прийти в ответ "Вы зарегистрированы! Обратитесь к администратору для получения доступа к функциям."</p>
+		<p><b>Настройка</b></br>
+		Для правильной работы модуля для каждого пользователя необходима привязка к пользователю системы. <br>
+		Данная настройка влияет на то, как будут отображаться в системном чате отправленные пользователем сообщения, и какие сообщения из чата будут отправляться пользователю. <br>
+		Остальные параметры настраиваются в соответствии с тем, какие функции разрешаются данному пользователю.
+		</p>
+		<p><b>Режим без звука</b></br>
+        При включенной опции пользователю все сообщения от бота будут приходить без уведомлений (в скрытном режиме).  <br>
+        В опции "Приоритет истории сo звуком" можно задать уровень важности сообщений истории, которые будут приходить с уведомлением.  <br>
+        При отправке сообщений из своих скриптов/методов можно принудительно задать параметр отправки с уведомлением или без (см. ниже).
+        </p>
+		</div>
+	</div>
+    <div class="panel panel-info">
+		<div class="panel-heading">
+		<a data-toggle="collapse" data-parent="#accordion" href="#proxy_help">Обход блокировок Роскомнадзора</a>
+		</div>
+		<div class="panel-body collapse" id="proxy_help">
+		<p><b>Внимание!</b> На территории стран, где мессенджер Telegram заблокирован, модуль работает только через прокси-сервер или VPN.
+        Поддерживаются прокси SOCKS5 и HTTP (настройки модуля → Использовать прокси).
+		<br><br>
+        Для всех кто устал перебирать прокси, поднимаем свой локальный тор прокси.
+        <br>
+        Для linux:<br>
+        1. Ставим пакеты<br>
+            <code style="display:block">sudo apt-get install tor tor-geoipdb privoxy</code>
+        2. В настройках модуля указываем использовать SOCKS5, адрес прокси сервера 127.0.0.1:9050<br>
+		</p>
+		</div>
+	</div>
+	<div class="panel panel-info">
+		<div class="panel-heading">
+		<a data-toggle="collapse" data-parent="#accordion" href="#commands_help">Команды</a>
+		</div>
+		<div class="panel-body collapse" id="commands_help">
+		Команды используются для построения клавиатуры в клиенте, содержащей шаблоны сообщений. Одним нажатием кнопки из этой клавиатуры осуществляется отправка команды.</br>
+		У каждой  команды есть настройка контроля доступа, где можно задать пользователей которым данная команда доступна.</br>
+		Если у команды поле код пусто, то команда передается дальше на обработку в сценарии и в processCommand.</br>
+		Если поле кода не пустое, то выполняется только код. Для отправки ответа на команду в конце кода должен быть <b>return</b> с текстовым сообщением.</br>
+		Текст может содержать HTML разметку. Поддерживаются следующие теги:
+		<pre>
+		&lt;b&gt;bold&lt;/b&gt;, &lt;strong&gt;bold&lt;/strong&gt;
+		&lt;i&gt;italic&lt;/i&gt;, &lt;em&gt;italic&lt;/em&gt;
+		&lt;a href=&quot;URL&quot;&gt;inline URL&lt;/a&gt;
+		&lt;code&gt;inline fixed-width code&lt;/code&gt;
+		&lt;pre&gt;pre-formatted fixed-width code block&lt;/pre&gt;</pre></br>
+		Кроме этого можно отправлять <a href="http://apps.timwhitlock.info/emoji/tables/unicode" target="_blank">emoji</a>.
+		<code style="display:block">
+		$emoji = json_decode('"'.'\ud83d\udca1'.'"');
+		return $emoji;</code></br>
+		В коде команды через переменную <b>$chat_id</b> можно узнать ID пользователя отправившего команду.</br>
+		<code style="display:block">return "Ваш UserID- ".$chat_id; </code>
+		</div>
+	</div>
+
+	<div class="panel panel-info">
+		<div class="panel-heading">
+		<a data-toggle="collapse" data-parent="#accordion" href="#events_help">События</a>
+		</div>
+		<div class="panel-body collapse" id="events_help">
+		Данный функционал позволяет навесить на события, такие как получение текстового сообщения, файла, стикера, местоположения и др, свой обработчик.</br>
+		Например, при получении аудиофайла, добавить его в плейлист и выполнить его воспроизведение. <a href="https://mjdm.ru/forum/viewtopic.php?f=5&t=2768" target="_blank">Примеры реализаций</a></br>
+		Для каждого из типов событий в выполняемый код передаются определенные параметры, такие как например <b>$chat_id</b>. 
+		Более подробно о параметрах расписано в подсказке, которая появляется при выборе типа события.</br>
+        Для выхода из обработчика событий необходимо задать в коде обработчика параметр <b>$skip=true;</b>. Это нужно для того чтобы модуль перестал вызывать все подходящие обработчики, когда нужный сработал.
+		</div>
+	</div>
+	
+	<div class="panel panel-info">
+		<div class="panel-heading">
+		<a data-toggle="collapse" data-parent="#accordion" href="#code_help">Вызов модуля в своих скриптах/методах</a>
+		</div>
+		<div class="panel-body collapse" id="code_help">
+		<p><b>Для отправки текстовых сообщений</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+        $telegram_module = new telegram_mtproto();<br>
+        $text = "test message";<br>
+        $telegram_module->sendMessageToUser($user, $text);<br>
+        $telegram_module->sendMessageToAdmin("test message to admin");<br>
+        $telegram_module->sendMessageToAll("test message to all");<br>
+        $telegram_module->sendMessageToUser($user, $text, null, '', true); // без звука<br>
+        $telegram_module->sendMessageToUser($user, $text, null, '', false); // со звуком<br>
+        $telegram_module->sendMessageToAdmin($text, null, '', true);// без звука<br>
+        $telegram_module->sendMessageToAdmin($text, null, '', false);// со звуком<br>
+        $telegram_module->sendMessageToAll($text, null, '', true);// без звука<br>
+        $telegram_module->sendMessageToAll($text, null, '', false);// со звуком</code></p>
+
+		<p><b>Для отправки изображений</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+        $telegram_module = new telegram_mtproto();<br>
+        $img = '/var/www/images/trees.jpg';<br>
+        $telegram_module->sendImageToUser(139809588, $img, 'Description');<br>
+        $telegram_module->sendImageToAdmin($img);<br>
+        $telegram_module->sendImageToAll($img);<br>
+        $telegram_module->sendImageToUser($user, $img, 'Description',null, '', true); // без звука<br>
+        $telegram_module->sendImageToUser($user, $img, 'Description',null, '', false); // co звуком<br>
+        $telegram_module->sendImageToAdmin($img, 'Description', null, '', true); // без звука<br>
+        $telegram_module->sendImageToAdmin($img, 'Description', null, '', false); // co звуком<br>
+        $telegram_module->sendImageToAll($img, '', null, '', true); // без звука<br>
+        $telegram_module->sendImageToAll($img, '', null, '', false); // co звуком<br>
+        </code>
+		К изображению можно добавить текстовое описание</p>
+	
+        <p><b>Для отправки видео</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+        $telegram_module = new telegram_mtproto();<br>
+        $telegram_module->sendVideoToUser(139809588, '/var/www/files/file.mp4', 'Description');<br>
+        $telegram_module->sendVideoToAdmin('/var/www/files/file.mp4');<br>
+        $telegram_module->sendVideoToAll('/var/www/files/file.mp4');</code>
+		К видео можно добавить текстовое описание</p>
+	
+		<p><b>Для отправки файлов</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+		$telegram_module = new telegram_mtproto();<br>
+		$telegram_module->sendFileToUser(139809588, '/var/www/file.txt');<br>
+		$telegram_module->sendFileToAdmin('/var/www/file.txt');<br>
+		$telegram_module->sendFileToAll('/var/www/file.txt');</code></p>
+		
+		<p><b>Для отправки голосового сообщения</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+		$telegram_module = new telegram_mtproto();<br>
+		$telegram_module->sendVoiceToUser(139809588, $file_path);<br>
+		$telegram_module->sendVoiceToAdmin($file_path);<br>
+		$telegram_module->sendVoiceToAll($file_path);</code></p>
+
+		<p><b>Для отправки стикеров</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+		$telegram_module = new telegram_mtproto();<br>
+		$telegram_module->sendStickerToUser(139809588 ,"BQADAgAD2gADeVziCaKoJ-z5_rAfAg");<br>
+		$telegram_module->sendStickerToAdmin("BQADAgAD2gADeVziCaKoJ-z5_rAfAg");<br>
+		$telegram_module->sendStickerToAll("BQADAgAD2gADeVziCaKoJ-z5_rAfAg");</code>
+		Для получения кода стикера нужно отправить стикер и посмотреть $sticker_id в "Истории" модуля. Можно передать и путь к файлу .webp/.tgs.</p>
+
+		<p><b>Для отправки местоположения</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+		$telegram_module = new telegram_mtproto();<br>
+		$telegram_module->sendLocationToUser(139809588, 58.5876084, 49.6533398);<br>
+		$telegram_module->sendLocationToAdmin(58.5876084, 49.6533398);<br>
+		$telegram_module->sendLocationToAll(58.5876084, 49.6533398); </code></p>
+
+		<p><b>Для отправки места (местоположение с описанием)</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+		$telegram_module = new telegram_mtproto();<br>
+		$telegram_module->sendVenueToUser(139809588, 58.5876084, 49.6533398,'Venue', 'Address');<br>
+		$telegram_module->sendVenueToAdmin(58.5876084, 49.6533398, 'Venue', '');<br>
+		$telegram_module->sendVenueToAll(58.5876084, 49.6533398, 'Venue', 'Address'); </code></p>
+		
+		<p><b>Для отправки статуса действия</b><br>
+		Применяется для отображения действия, которое выполняется на стороне бота(для долго выполняемых скриптов)<br>
+		Параметры функции <u>sendAction($chat_id,$action)</u></br>
+		<u>$chat_id - идентификатор чата</u><br>
+		<u>$action - действие</u>
+		<ul><li>typing - печатает...</li>
+		<li>upload_photo - загрузка фото</li>
+		<li>record_video or upload_video - загрузка видео</li>
+		<li>record_audio or upload_audio - загрузка аудио</li>
+		<li>upload_document - загрузка документа</li>
+		<li>find_location - поиск местоположения</li>
+		<li>choose_sticker - выбор стикера</li>
+		<li>cancel - отменить статус</li></ul>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+		$telegram_module = new telegram();<br>
+		$telegram_module->sendAction($chat_id,"typing");<br>
+		///<br>
+		...........<br>
+		///<br>
+		$telegram_module->sendMessage($chat_id,$message); </code></p>
+		
+        <p><b>Поддержка всплывающих сообщений (answerCallbackQuery)</b><br>
+        Применяется для отображения ответа на callback запрос в виде всплывающего уведомления<br>
+        Параметры функции <b>sendAnswerCallbackQuery($callback_id, $text, $show_alert = false )</b></br>
+        <b>$callback_id</b> - идентификатор callback запроса</br>
+        <b>$text</b> - текст оповещения</br>
+        <b>$show_alert</b> : false - всплывающее уведомление (закрывается само); true - всплывающее уведомление требующее подтверждения (с кнопкой OK)
+		</p>
+		
+		<p><b>Аудио (с названием и исполнителем)</b><br>
+		<code style="display:block">$telegram_module->sendAudioToUser(139809588, '/var/www/music/song.mp3', 'Описание', 'Название', 'Исполнитель');</code></p>
+
+		<p><b>Реакции, пересылка, закрепление, прочтение</b><br>
+		<code style="display:block">$telegram_module->sendReaction($chat_id, $message_id, '👍');<br>
+		$telegram_module->forwardMessages($from_chat, $to_chat, [$message_id]);<br>
+		$telegram_module->forwardMessages($from_chat, $to_chat, [$message_id], true); // без автора<br>
+		$telegram_module->pinMessage($chat_id, $message_id);<br>
+		$telegram_module->pinMessage($chat_id, $message_id, true); // открепить<br>
+		$telegram_module->readHistory($chat_id); // только для аккаунта</code></p>
+
+		<p><b>Полное API Telegram</b><br>
+		Любой метод из <a href="https://core.telegram.org/methods" target="_blank">core.telegram.org/methods</a>
+		(справка по параметрам: <a href="https://docs.madelineproto.xyz/API_docs/methods/" target="_blank">docs.madelineproto.xyz</a>).
+		В коде событий/команд результат возвращается сразу, из сценариев — запрос ставится в очередь.
+		<code style="display:block">// последние 10 сообщений канала (аккаунт)<br>
+		$h = $this->api('messages.getHistory', ['peer' => '@durov', 'limit' => 10]);<br>
+		foreach ($h['messages'] as $m) DebMes($m['message'] ?? '', 'telegram_mtproto');<br>
+		// установить статус &laquo;о себе&raquo;<br>
+		$this->api('account.updateProfile', ['about' => 'Умный дом на связи']);<br>
+		// информация о пользователе/чате<br>
+		$info = $this->getPeerInfo('@username');</code></p>
+
+		<p><b>Событие «MTProto update»</b> получает все остальные обновления: $update и $update_type, например
+		<code style="display:block">if ($update_type == 'updateUserStatus' &amp;&amp; $update['user_id'] == 123456) {<br>
+		&nbsp;&nbsp;sg('Telegram.WifeOnline', $update['status']['_'] == 'userStatusOnline' ? 1 : 0);<br>
+		}</code></p>
+
+		<p><b>Получение имени пользователя по его chat_id (только для зарегистрированных пользователей в модуле)</b><br>
+		<code style="display:block">include_once(DIR_MODULES . 'telegram_mtproto/telegram_mtproto.class.php');<br>
+		$telegram_module = new telegram_mtproto();<br>
+		$telegram_module->getUserName(139809588);</code></p>
+		</div>
+		</div>
+	</div>
+<h4>Сторис, модерация, управление чатом</h4>
+<pre>
+$this-&gt;sendStory('@channel' или -100..., '/путь/фото.jpg', 'Подпись', 86400);
+$this-&gt;banUser($chat, $user, $until=0, $delete_history=false);  $this-&gt;unbanUser($chat, $user);
+$this-&gt;kickUser($chat, $user);  $this-&gt;muteUser($chat, $user, 3600);  $this-&gt;unmuteUser($chat, $user);
+$this-&gt;restrictUser($chat, $user, ['send_media'=&gt;true]);  $this-&gt;promoteUser($chat, $user);  $this-&gt;demoteUser($chat, $user);
+$this-&gt;setChatTitle / setChatDescription / setChatPhoto / setChatPermissions / createInviteLink / joinChat / leaveChat
+</pre>
+<p>Полный список команд с описанием параметров есть в файле README.md модуля, в разделе «Полный список команд модуля».</p>
+</div>
