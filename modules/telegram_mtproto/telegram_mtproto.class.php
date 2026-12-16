@@ -292,7 +292,7 @@ class telegram_mtproto extends module
             } else {
                 $path = ROOT . 'cms/debmes';
             }
-            $filename = $path . '/' . date('Y-m-d') . '_telegram_mtproto.log';
+            $filename = $path . '/' . date('Y-m-d') . '/telegram_mtproto.log';
             if (!file_exists($filename)) {
                 echo "Empty log...";
                 exit;
