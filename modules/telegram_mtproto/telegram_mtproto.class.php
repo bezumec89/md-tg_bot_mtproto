@@ -292,7 +292,7 @@ class telegram_mtproto extends module
             } else {
                 $path = ROOT . 'cms/debmes';
             }
-            $filename = $path . '/' . date('Y-m-d') . '/telegram_mtproto.log';
+            $filename = $path . '/' . date('Y-m-d') . '_telegram_mtproto.log';
             if (!file_exists($filename)) {
                 echo "Empty log...";
                 exit;
@@ -1232,9 +1232,9 @@ class telegram_mtproto extends module
                 return $api->messages->editChatAbout(array('peer' => $chat, 'about' => (string)$p['value']));
             case 'photo':
                 if ($this->chatKind($chat) == 'channel') {
-                    return $api->channels->editPhoto(array('channel' => $chat, 'photo' => array('_' => 'inputChatUploadedPhoto', 'file' => $p['value'])));
+                    return $api->channels->editPhoto(array('channel' => $chat, 'photo' => array('_' => 'inputChatUploadedPhoto', 'file' => new \danog\MadelineProto\LocalFile($p['value']))));
                 }
-                return $api->messages->editChatPhoto(array('chat_id' => abs((int)$api->getId($chat)), 'photo' => array('_' => 'inputChatUploadedPhoto', 'file' => $p['value'])));
+                return $api->messages->editChatPhoto(array('chat_id' => abs((int)$api->getId($chat)), 'photo' => array('_' => 'inputChatUploadedPhoto', 'file' => new \danog\MadelineProto\LocalFile($p['value']))));
             case 'permissions':
                 return $api->messages->editChatDefaultBannedRights(array('peer' => $chat, 'banned_rights' => $this->bannedRights((array)$p['value'])));
             case 'inviteLink':
@@ -1322,7 +1322,7 @@ class telegram_mtproto extends module
 
         if ($kind == 'photo') {
             if (preg_match('#^https?://#i', $path)) return array('_' => 'inputMediaPhotoExternal', 'url' => $path);
-            $media = array('_' => 'inputMediaUploadedPhoto', 'file' => $path);
+            $media = array('_' => 'inputMediaUploadedPhoto', 'file' => new \danog\MadelineProto\LocalFile($path));
             if (!empty($m['spoiler'])) $media['spoiler'] = true;
             return $media;
         }
@@ -1354,7 +1354,7 @@ class telegram_mtproto extends module
         if ($mime == '' && is_file($path) && function_exists('mime_content_type')) $mime = @mime_content_type($path);
         if ($mime == '') $mime = 'application/octet-stream';
         $attributes = array(array('_' => 'documentAttributeFilename', 'file_name' => $m['file_name'] ?? basename($path)));
-        $media = array('_' => 'inputMediaUploadedDocument', 'file' => $path, 'mime_type' => $mime, 'attributes' => array());
+        $media = array('_' => 'inputMediaUploadedDocument', 'file' => new \danog\MadelineProto\LocalFile($path), 'mime_type' => $mime, 'attributes' => array());
 
         switch ($kind) {
             case 'video':
@@ -2172,7 +2172,13 @@ class telegram_mtproto extends module
             $res = $this->executeOp($row['METHOD'], $params, true);
             if ($res['ok']) {
                 $row['STATUS'] = self::Q_SENT;
-                $row['RESULT'] = isset($res['message_id']) ? 'message_id=' . $res['message_id'] : 'ok';
+                if (($row['METHOD'] ?? '') === 'api') {
+                    $apiResult = $res['result'] ?? null;
+                    $encoded = json_encode($apiResult, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+                    $row['RESULT'] = ($encoded !== false) ? mb_substr($encoded, 0, 60000) : 'JSON encode error';
+                } else {
+                    $row['RESULT'] = isset($res['message_id']) ? 'message_id=' . $res['message_id'] : 'ok';
+                }
                 $row['SENT'] = date('Y-m-d H:i:s');
             } else {
                 $row['RESULT'] = mb_substr($res['description'] ?? 'error', 0, 1000);
